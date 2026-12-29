@@ -16,6 +16,8 @@ $dir = Join-Path $data 'branding'
 New-Item -ItemType Directory -Force $dir | Out-Null
 [IO.File]::WriteAllText("$dir\logo-dark.svg", $svg.Replace('currentColor', '#ffffff').Replace('var(--color-brand)', '#1bd96a'))
 [IO.File]::WriteAllText("$dir\logo-light.svg", $svg.Replace('currentColor', '#1a202c').Replace('var(--color-brand)', '#00af5c'))
+$mark = [IO.File]::ReadAllText("$root\packages\assets\branding\logo.svg")
+[IO.File]::WriteAllText("$dir\mark.svg", ($mark -replace 'currentColor|var\(--[\w-]+\)', '#1bd96a'))
 Write-Host "Title bar logo saved in $dir" -ForegroundColor Green
 
 # 2. Shortcuts.
@@ -25,7 +27,12 @@ foreach ($place in [Environment]::GetFolderPath('Desktop'), [Environment]::GetFo
 	foreach ($link in @(Get-ChildItem $place -Recurse -Filter 'No-Ads Launcher.lnk' -ErrorAction SilentlyContinue)) {
 		$new = Join-Path $link.DirectoryName 'Modrinth App.lnk'
 		if (Test-Path $new) {
-			Write-Host "Skipped, the official app's shortcut is still there: $new" -ForegroundColor Yellow
+			if ($shell.CreateShortcut($new).TargetPath -eq $shell.CreateShortcut($link.FullName).TargetPath) {
+				Remove-Item $link.FullName
+				Write-Host "Already set up: $new" -ForegroundColor Green
+			} else {
+				Write-Host "Skipped, another Modrinth App shortcut is there: $new" -ForegroundColor Yellow
+			}
 			continue
 		}
 		$shortcut = $shell.CreateShortcut($link.FullName)

@@ -5,7 +5,7 @@
 // Every edit that matters must match exactly once. If Modrinth changes the ad code, this
 // stops with an error, nothing gets published, and the installed app simply
 // stays on the last good version.
-import { copyFileSync, readFileSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -92,11 +92,22 @@ editJson('apps/app/tauri.conf.json', (c) => {
 })
 copyFileSync(join(here, 'logo.svg'), join(root, 'packages/assets/branding/logo.svg'))
 copyFileSync(join(here, 'TextLogo.vue'), join(root, 'packages/ui/src/components/brand/TextLogo.vue'))
-copyFileSync(join(here, 'NoAdsLogo.vue'), join(root, 'apps/app-frontend/src/app/shell/title-bar/no-ads-logo.vue'))
+mkdirSync(join(root, 'apps/app-frontend/src/no-ads'), { recursive: true })
+for (const file of ['branding.ts', 'NoAdsLogo.vue', 'NoAdsMark.vue']) copyFileSync(join(here, file), join(root, 'apps/app-frontend/src/no-ads', file))
 edit('apps/app-frontend/src/app/shell/title-bar/index.vue', [
 	['title bar logo', '<TextLogo class="[^"]*" />', '<NoAdsLogo />', true],
-	['title bar logo import', '(?<=^<script setup lang="ts">\\n)', "import NoAdsLogo from './no-ads-logo.vue'\n", true],
+	['title bar logo import', '(?<=^<script setup lang="ts">\\n)', "import NoAdsLogo from '@/no-ads/NoAdsLogo.vue'\n", true],
 	['unused import', 'IconButton, TextLogo, useVIntl', 'IconButton, useVIntl', true],
+])
+edit('apps/app-frontend/src/features/settings/app-settings-modal/index.vue', [
+	['settings logo', '<ModrinthIcon aria-hidden="true" class="w-6 h-6" />', '<NoAdsMark />', true],
+	[
+		'ad-free tag next to the version',
+		'<p class="m-0">\\n\\s*\\{\\{ formatMessage\\(messages\\.appVersion, \\{ version: appInfo\\.version \\}\\) \\}\\}\\n\\s*</p>',
+		'<p class="m-0 flex items-center gap-1.5 whitespace-nowrap">\n{{ formatMessage(messages.appVersion, { version: appInfo.version }) }}\n<span class="rounded-full bg-brand-highlight px-1.5 py-0.5 text-[10px] font-bold leading-none text-brand">Ad-free</span>\n</p>',
+		true,
+	],
+	['settings logo import', '(?<=^<script setup lang="ts">\\n)', "import NoAdsMark from '@/no-ads/NoAdsMark.vue'\n", true],
 ])
 editJson('apps/app/capabilities/core.json', (c) => c.permissions.push('core:window:allow-set-title'))
 
