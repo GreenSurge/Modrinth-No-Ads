@@ -146,6 +146,14 @@ h3{font-weight:600;font-size:1.125rem}
 .ask button{min-width:88px;padding:.4rem 1rem;border-radius:5px;border:1px solid #b9b9b9;background:#fff;color:#1b1b1b}
 .ask button:first-child{background:#0b62b0;border-color:#0b62b0;color:#fff}
 .ask :focus-visible{outline-color:#0b62b0}
+.look{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}
+.look>div{display:flex;align-items:center;gap:.7rem;padding:.7rem .9rem;background:var(--raised);line-height:1.15}
+.look img{width:34px;height:34px}
+.look b{display:block;color:var(--white);font-weight:700;font-size:1.125rem}
+.look small{font-size:.75rem;font-weight:600;color:var(--dim)}
+.look .yours{width:38px;height:38px;flex:none;border:2px dashed var(--green);border-radius:50%;display:grid;place-items:center;color:var(--green);font-size:.875rem}
+.look .win{margin-left:auto;display:flex;gap:.9rem;color:var(--dim);font-size:.875rem}
+.look p{padding:.7rem .9rem;font-size:.9375rem}
 .result{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.35rem .25rem}
 .reset{color:var(--green);font-weight:600;background:none;border:0;padding:0}
 
@@ -296,7 +304,7 @@ footer p+p{margin-top:.5rem}
     <ul>
       <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Installs in the same folder</li>
       <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Keeps your instances, worlds and logins</li>
-      <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Can show the Modrinth icon from your own install</li>
+      <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Can show the real Modrinth logo, taken from your own install</li>
       <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Only happens if you say yes</li>
     </ul>
   </div>
@@ -308,6 +316,16 @@ footer p+p{margin-top:.5rem}
       <p>The official Modrinth App is installed.</p>
       <p>Replace it with No-Ads Launcher? Your instances, worlds and logins are kept.</p>
       <div><button type="button" id="yes">Yes</button><button type="button" id="no">No</button></div>
+    </div>
+    <div class="ask" id="ask2" role="group" aria-label="Demo of the installer's second question" hidden>
+      <p>Show the Modrinth logo in the title bar?</p>
+      <p>It's copied from the app you already have and stays on this PC.</p>
+      <div><button type="button" id="yes2">Yes</button><button type="button" id="no2">No</button></div>
+    </div>
+    <div class="look" id="look" hidden>
+      <div id="withlogo"><span class="yours"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg></span><span><b>Modrinth</b><small>No ads</small></span><span class="win"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg><svg class="i" aria-hidden="true"><use href="#i-square"/></svg><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></span></div>
+      <div id="without"><img src="icon.svg" alt=""><b>No-Ads Launcher</b><span class="win"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg><svg class="i" aria-hidden="true"><use href="#i-square"/></svg><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></span></div>
+      <p id="looksub"></p>
     </div>
     <div class="result" id="result" hidden><span id="told" role="status"></span><button type="button" class="reset" id="redo">Try again</button></div>
   </div>
@@ -391,17 +409,33 @@ footer p+p{margin-top:.5rem}
 
   // Demo of the installer's question
   var $ = function (id) { return document.getElementById(id) }
-  function answer(yes) {
-    $('was').hidden = yes; $('now').hidden = !yes; $('kept').hidden = !yes
-    $('ask').hidden = true; $('result').hidden = false
-    $('told').textContent = yes ? 'Swapped. Everything else stayed put.' : 'Nothing removed. You can keep both.'
+  function finish(text) {
+    $('told').textContent = text
+    $('result').hidden = false
     $('redo').focus({ preventScroll: true })
   }
-  $('yes').addEventListener('click', function () { answer(true) })
-  $('no').addEventListener('click', function () { answer(false) })
+  $('yes').addEventListener('click', function () {
+    $('was').hidden = true; $('now').hidden = false; $('kept').hidden = false
+    $('ask').hidden = true; $('ask2').hidden = false
+    $('yes2').focus({ preventScroll: true })
+  })
+  $('no').addEventListener('click', function () {
+    $('ask').hidden = true
+    finish('Nothing removed. You can keep both.')
+  })
+  function logo(yes) {
+    $('ask2').hidden = true; $('look').hidden = false
+    $('withlogo').hidden = !yes; $('without').hidden = yes
+    $('looksub').textContent = yes
+      ? 'Your title bar. The circle is where the Modrinth logo from your own install goes.'
+      : 'Your title bar, with the No-Ads Launcher logo.'
+    finish('Swapped. Your worlds stayed put.')
+  }
+  $('yes2').addEventListener('click', function () { logo(true) })
+  $('no2').addEventListener('click', function () { logo(false) })
   $('redo').addEventListener('click', function () {
     $('was').hidden = false; $('now').hidden = true; $('kept').hidden = true
-    $('ask').hidden = false; $('result').hidden = true
+    $('ask').hidden = false; $('look').hidden = true; $('result').hidden = true
     $('yes').focus({ preventScroll: true })
   })
 
