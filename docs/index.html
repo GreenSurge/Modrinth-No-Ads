@@ -126,6 +126,29 @@ h2{font-weight:600;font-size:clamp(1.75rem,3.6vw,2.5rem);line-height:1.15;letter
 h3{font-weight:600;font-size:1.125rem}
 .lead{margin-top:.75rem;font-size:1.125rem;max-width:42em}
 
+.swap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:3.5rem;align-items:center}
+.swap ul{list-style:none;padding:0;margin-top:1.5rem;display:grid;gap:.85rem}
+.swap li{display:flex;gap:.7rem;align-items:flex-start}
+.swap li .i{color:var(--green);margin-top:.2em}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:1.25rem;display:grid;gap:.75rem}
+.item{display:flex;align-items:center;gap:.9rem;padding:.8rem;background:var(--raised);border:1px solid var(--line);border-radius:14px;line-height:1.35}
+.item>.i,.item>img{width:44px;height:44px;border-radius:11px;flex:none}
+.item>.i{padding:10px;background:var(--line);color:var(--white)}
+.item b{display:block;color:var(--white);font-weight:600}
+.item small{font-size:.875rem;color:var(--dim)}
+.tag{margin-left:auto;font-size:.8125rem;font-weight:700;padding:.3rem .65rem;border-radius:99px;white-space:nowrap}
+.tag.bad{background:#4a231b;color:#ff9a80}
+.tag.ok{background:var(--green-dim);color:var(--green)}
+.ask{padding:1.1rem;border-radius:12px;background:#f3f3f3;color:#1b1b1b;font-size:.9375rem;line-height:1.45}
+.ask p+p{margin-top:.5rem}
+.ask div{display:flex;justify-content:flex-end;gap:.6rem;margin-top:1rem}
+.ask button,.reset{font:inherit;cursor:pointer}
+.ask button{min-width:88px;padding:.4rem 1rem;border-radius:5px;border:1px solid #b9b9b9;background:#fff;color:#1b1b1b}
+.ask button:first-child{background:#0b62b0;border-color:#0b62b0;color:#fff}
+.ask :focus-visible{outline-color:#0b62b0}
+.result{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.35rem .25rem}
+.reset{color:var(--green);font-weight:600;background:none;border:0;padding:0}
+
 .diff{display:grid;grid-template-columns:1fr 1fr;margin-top:2rem;background:var(--card);border:1px solid var(--line);border-radius:18px}
 .diff>div{padding:1.75rem}
 .diff>div+div{border-left:1px solid var(--line)}
@@ -159,7 +182,7 @@ footer p+p{margin-top:.5rem}
 
 @media (max-width:760px){
   .wrap{width:calc(100% - 2rem)}
-  nav{gap:1.1rem}
+  nav{gap:1rem;font-size:.9375rem}
   nav .home span,nav .i{display:none}
   .hero{padding-block:2rem 2.5rem}
   .hero>img{height:104px;margin-bottom:1.5rem}
@@ -170,8 +193,9 @@ footer p+p{margin-top:.5rem}
   .row{gap:.6em;padding:.6em}
   .row .block{width:2.8em;height:2.8em}
   section{padding-top:3.75rem}
-  .diff,.upd{grid-template-columns:minmax(0,1fr)}
+  .diff,.upd,.swap{grid-template-columns:minmax(0,1fr)}
   .upd{gap:.75rem}
+  .swap{gap:2rem}
   .diff>div+div{border-left:0;border-top:1px solid var(--line)}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.slot{transition:none}.bit{display:none}}
@@ -189,6 +213,7 @@ footer p+p{margin-top:.5rem}
 <header>
   <nav class="wrap" aria-label="Main">
     <a class="home" href="#top" aria-label="No-Ads Launcher"><img src="icon.svg" alt=""><span>No-Ads Launcher</span></a>
+    <a href="#replace"><svg class="i" aria-hidden="true"><use href="#i-refresh-cw"/></svg>Replace</a>
     <a href="#install"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Install</a>
     <a href="#questions"><svg class="i" aria-hidden="true"><use href="#i-shield-check"/></svg>Questions</a>
     <a href="https://github.com/GreenSurge/Modrinth-No-Ads"><svg class="i" aria-hidden="true"><use href="#i-code"/></svg>GitHub</a>
@@ -264,6 +289,30 @@ footer p+p{margin-top:.5rem}
 <div class="hint"><div class="wrap"><span id="say" role="status">Click the ad to break it.</span><button type="button" id="again" hidden>Put it back</button></div></div>
 
 <main>
+<section class="wrap swap" id="replace">
+  <div>
+    <h2>Replaces the app you already have</h2>
+    <p class="lead">Already using the official Modrinth App? The installer finds it and offers to swap it out.</p>
+    <ul>
+      <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Installs in the same folder</li>
+      <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Keeps your instances, worlds and logins</li>
+      <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Can show the Modrinth icon from your own install</li>
+      <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Only happens if you say yes</li>
+    </ul>
+  </div>
+  <div class="pc">
+    <div class="item" id="was"><svg class="i" aria-hidden="true"><use href="#i-layout-grid"/></svg><div><b>Modrinth App</b><small>Official app</small></div><span class="tag bad">Has ads</span></div>
+    <div class="item" id="now" hidden><img src="icon.svg" alt=""><div><b>No-Ads Launcher</b><small>Same folder</small></div><span class="tag ok">Ad-free</span></div>
+    <div class="item"><svg class="i" aria-hidden="true"><use href="#i-hard-drive"/></svg><div><b>Your instances and worlds</b><small id="data">3 instances, 10 worlds</small></div><span class="tag ok" id="kept" hidden>Kept</span></div>
+    <div class="ask" id="ask" role="group" aria-label="Demo of the installer's question">
+      <p>The official Modrinth App is installed.</p>
+      <p>Replace it with No-Ads Launcher? Your instances, worlds and logins are kept.</p>
+      <div><button type="button" id="yes">Yes</button><button type="button" id="no">No</button></div>
+    </div>
+    <div class="result" id="result" hidden><span id="told" role="status"></span><button type="button" class="reset" id="redo">Try again</button></div>
+  </div>
+</section>
+
 <section class="wrap">
   <h2>What's different</h2>
   <div class="diff">
@@ -338,6 +387,22 @@ footer p+p{margin-top:.5rem}
     say.textContent = 'Click the ad to break it.'
     again.hidden = true
     ad.focus({ preventScroll: true })
+  })
+
+  // Demo of the installer's question
+  var $ = function (id) { return document.getElementById(id) }
+  function answer(yes) {
+    $('was').hidden = yes; $('now').hidden = !yes; $('kept').hidden = !yes
+    $('ask').hidden = true; $('result').hidden = false
+    $('told').textContent = yes ? 'Swapped. Everything else stayed put.' : 'Nothing removed. You can keep both.'
+    $('redo').focus({ preventScroll: true })
+  }
+  $('yes').addEventListener('click', function () { answer(true) })
+  $('no').addEventListener('click', function () { answer(false) })
+  $('redo').addEventListener('click', function () {
+    $('was').hidden = false; $('now').hidden = true; $('kept').hidden = true
+    $('ask').hidden = false; $('result').hidden = true
+    $('yes').focus({ preventScroll: true })
   })
 
   // Point the button at the newest installer. Without this it still opens the releases page.
