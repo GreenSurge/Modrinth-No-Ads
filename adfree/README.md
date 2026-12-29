@@ -10,6 +10,10 @@ Unofficial build of the [Modrinth App](https://github.com/modrinth/code). Not af
 
 Back up `%APPDATA%\ModrinthApp` before the first launch. If you uninstall the official app, leave any "delete app data" box unticked, or it deletes your instances and worlds.
 
+## Replacing the official app
+
+If the official Modrinth App is installed, the installer offers to uninstall it and keeps all instances, worlds and logins. It then asks whether to show the Modrinth logo in the title bar, copied from that existing install. No logo ships with this build.
+
 ## Local look (optional)
 
 `local-look.ps1` puts Modrinth's own logo in the title bar and on your shortcuts, on your PC only. The published build keeps its own name and icon because Modrinth's branding isn't covered by the licence. Delete the `branding` folder in the app's data folder to undo the title bar.

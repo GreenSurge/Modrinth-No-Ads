@@ -100,7 +100,13 @@ edit('apps/app-frontend/src/app/shell/title-bar/index.vue', [
 ])
 editJson('apps/app/capabilities/core.json', (c) => c.permissions.push('core:window:allow-set-title'))
 
-// 5. Version number, same as the official release.
+// 5. Installer: offer to replace the official app. See replace-official.nsh.
+for (const file of ['replace-official.nsh', 'copy-logo.ps1']) copyFileSync(join(here, file), join(root, 'apps/app/nsis', file))
+edit('apps/app/nsis/hooks.nsi', [
+	['offer to replace the official app', '^!macro NSIS_HOOK_PREINSTALL$', '!include "${__FILEDIR__}\\replace-official.nsh"\n\n!macro NSIS_HOOK_PREINSTALL\n    !insertmacro NOADS_REPLACE_OFFICIAL', true],
+])
+
+// 6. Version number, same as the official release.
 for (const file of ['apps/app/Cargo.toml', 'packages/app-lib/Cargo.toml']) {
 	edit(file, [['version', '^version = "[^"]+"$', `version = "${version}"`]])
 }
