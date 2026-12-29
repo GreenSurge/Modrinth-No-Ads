@@ -5,7 +5,7 @@
 // Every edit that matters must match exactly once. If Modrinth changes the ad code, this
 // stops with an error, nothing gets published, and the installed app simply
 // stays on the last good version.
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { appendFileSync, copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -122,10 +122,15 @@ edit('apps/app-frontend/src/features/settings/app-settings-modal/index.vue', [
 editJson('apps/app/capabilities/core.json', (c) => c.permissions.push('core:window:allow-set-title'))
 
 // 5. Installer: offer to replace the official app. See replace-official.nsh.
-for (const file of ['replace-official.nsh', 'copy-logo.ps1']) copyFileSync(join(here, file), join(root, 'apps/app/nsis', file))
+for (const file of ['replace-official.nsh', 'copy-logo.ps1', 'name-shortcut.ps1']) copyFileSync(join(here, file), join(root, 'apps/app/nsis', file))
 edit('apps/app/nsis/hooks.nsi', [
 	['offer to replace the official app', '^!macro NSIS_HOOK_PREINSTALL$', '!include "${__FILEDIR__}\\replace-official.nsh"\n\n!macro NSIS_HOOK_PREINSTALL\n    !insertmacro NOADS_REPLACE_OFFICIAL', true],
+	['keep the chosen shortcut name', '^!macro NSIS_HOOK_POSTINSTALL$', '!macro NSIS_HOOK_POSTINSTALL\n    !insertmacro NOADS_POSTINSTALL', true],
 ])
+const hooks = join(root, 'apps/app/nsis/hooks.nsi')
+if (!readFileSync(hooks, 'utf8').includes('NSIS_HOOK_PREUNINSTALL')) {
+	appendFileSync(hooks, '\n!macro NSIS_HOOK_PREUNINSTALL\n    !insertmacro NOADS_PREUNINSTALL\n!macroend\n')
+}
 
 // 6. Version number, same as the official release.
 for (const file of ['apps/app/Cargo.toml', 'packages/app-lib/Cargo.toml']) {

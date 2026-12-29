@@ -9,6 +9,8 @@
 <meta property="og:title" content="No-Ads Launcher">
 <meta property="og:description" content="An unofficial build of the Modrinth App for Windows with the ads taken out.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://noadslauncher.dev/">
+<link rel="canonical" href="https://noadslauncher.dev/">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
 @font-face{font-family:Inter;src:url(inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
@@ -152,6 +154,7 @@ h3{font-weight:600;font-size:1.125rem}
 .look{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}
 .look>div{display:flex;align-items:center;gap:.7rem;padding:.7rem .9rem;background:var(--raised);line-height:1.15}
 .look img{width:34px;height:34px}
+.look .cut{border-top:1px solid var(--line)}
 .look b{display:block;color:var(--white);font-weight:700;font-size:1.125rem}
 .look small{font-size:.75rem;font-weight:600;color:var(--dim)}
 .look .yours{width:38px;height:38px;flex:none;border:2px dashed var(--green);border-radius:50%;display:grid;place-items:center;color:var(--green);font-size:.875rem}
@@ -309,7 +312,7 @@ footer p+p{margin-top:.5rem}
     <ul>
       <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Installs in the same folder</li>
       <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Keeps your instances, worlds and logins</li>
-      <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Can show the real Modrinth logo, if the official app is installed first</li>
+      <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Can keep the Modrinth name and logo on your shortcut, if the official app is installed first</li>
       <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Only happens if you say yes</li>
     </ul>
   </div>
@@ -323,13 +326,14 @@ footer p+p{margin-top:.5rem}
       <div><button type="button" class="yes" id="yes"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Yes, replace it</button><button type="button" id="no">No, keep both</button></div>
     </div>
     <div class="ask" id="ask2" role="group" aria-label="Demo of the installer's second question" hidden>
-      <h3><img src="cube.svg" alt="">Show the Modrinth logo in the title bar?</h3>
-      <p>It's copied from the app you already have and stays on this PC.</p>
-      <div><button type="button" class="yes" id="yes2"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Yes, show it</button><button type="button" id="no2">No, use the cube</button></div>
+      <h3><img src="cube.svg" alt="">Keep the Modrinth name and logo?</h3>
+      <p>Your shortcut will be called Modrinth App and use the logo from the app you already have. It stays on this PC.</p>
+      <div><button type="button" class="yes" id="yes2"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Yes, keep them</button><button type="button" id="no2">No, use the cube</button></div>
     </div>
     <div class="look" id="look" hidden>
       <div id="withlogo"><span class="yours"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg></span><span><b>Modrinth</b><small>No ads</small></span><span class="win"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg><svg class="i" aria-hidden="true"><use href="#i-square"/></svg><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></span></div>
       <div id="without"><img src="icon.svg" alt=""><b>No-Ads Launcher</b><span class="win"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg><svg class="i" aria-hidden="true"><use href="#i-square"/></svg><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></span></div>
+      <div class="cut" id="cut"><span class="yours"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg></span><span><b>Modrinth App</b><small>Desktop and Start menu shortcut</small></span></div>
       <p id="looksub"></p>
     </div>
     <div class="result" id="result" hidden><span id="told" role="status"></span><button type="button" class="reset" id="redo">Try again</button></div>
@@ -351,7 +355,7 @@ footer p+p{margin-top:.5rem}
   <ol class="steps">
     <li><h3>Back up your data</h3><p>Close Modrinth, press Win+R, type <strong>%appdata%</strong> and copy the ModrinthApp folder somewhere safe. If you ever changed the app directory in Modrinth's settings, copy that folder too.</p></li>
     <li><h3>Run the installer</h3><p>Windows may say the publisher is unknown, because this build has no paid certificate. Choose More info, then Run anyway.</p></li>
-    <li><h3>Choose what happens to the official app</h3><p>If you have it, the installer offers to replace it. Your instances, worlds and logins are kept. Say no and you can keep both.</p><p><strong>Want the Modrinth logo in the title bar?</strong> Have the <a href="https://modrinth.com/app">official app</a> installed before you run this installer, and say yes to both questions. The logo is copied from that app, so without it you'll get the No-Ads Launcher logo.</p></li>
+    <li><h3>Choose what happens to the official app</h3><p>If you have it, the installer offers to replace it. Your instances, worlds and logins are kept. Say no and you can keep both.</p><p><strong>Want to keep the Modrinth name and logo?</strong> Have the <a href="https://modrinth.com/app">official app</a> installed before you run this installer, and say yes to both questions. The logo is copied from that app, so without it you'll get the No-Ads Launcher name and logo.</p></li>
     <li><h3>Open it and play</h3><p>Everything should be where you left it.</p></li>
   </ol>
   <p class="warn"><svg class="i" aria-hidden="true"><use href="#i-triangle-alert"/></svg><span><strong>If you uninstall either app later,</strong> leave "Delete the application data" unticked. Both apps use the same folder, so ticking it deletes your worlds.</span></p>
@@ -430,9 +434,9 @@ footer p+p{margin-top:.5rem}
   })
   function logo(yes) {
     $('ask2').hidden = true; $('look').hidden = false
-    $('withlogo').hidden = !yes; $('without').hidden = yes
+    $('cut').hidden = !yes; $('withlogo').hidden = !yes; $('without').hidden = yes
     $('looksub').textContent = yes
-      ? 'The circle is a placeholder, because we don\u2019t have the rights to show the Modrinth logo here. In the app, you\u2019ll see the real one from your own install.'
+      ? 'The circles are placeholders, because we don\u2019t have the rights to show the Modrinth logo here. On your PC, you\u2019ll see the real one from your own install.'
       : 'Your title bar, with the No-Ads Launcher logo.'
     finish('Swapped. Your worlds stayed put.')
   }

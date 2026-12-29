@@ -12,7 +12,7 @@ Back up `%APPDATA%\ModrinthApp` before the first launch. If you uninstall the of
 
 ## Replacing the official app
 
-If the official Modrinth App is installed, the installer offers to uninstall it and keeps all instances, worlds and logins. It then asks whether to show the Modrinth logo in the title bar, copied from that existing install. No logo ships with this build.
+If the official Modrinth App is installed, the installer offers to uninstall it and keeps all instances, worlds and logins. It then asks whether to keep the Modrinth name and logo. If they say yes, their shortcut is called Modrinth App, and it and the title bar use the logo copied from that existing install. No logo ships with this build.
 
 ## Local look (optional)
 
