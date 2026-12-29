@@ -51,6 +51,7 @@ edit('apps/app-frontend/src/App.vue', [
 	['ad slot off', '^const showAd = computed\\([\\s\\S]*?^\\)$', 'const showAd = computed(() => false)'],
 	['ad consent off', '^const adConsentAvailable = computed\\(.*\\)$', 'const adConsentAvailable = computed(() => false)'],
 	['no extra sidebar width for ads', 'useSidebarSize\\(hasPlus\\)', 'useSidebarSize(() => true)', true],
+	['no Modrinth+ upsell in the account menu', "(?<=href: 'https://modrinth\\.plus\\?app',\\n\\t\\ttarget: '_blank',\\n\\t\\ttone: 'purple',\\n\\t\\t)shown: !hasPlus\\.value,", 'shown: false,', true],
 ])
 
 // 2. App core: the ad window can't open, even if something asks for it.
@@ -86,10 +87,18 @@ editJson('apps/app/tauri.conf.json', (c) => {
 	c.productName = PRODUCT_NAME
 	c.mainBinaryName = PRODUCT_NAME
 	c.app.windows[0].title = PRODUCT_NAME
+	c.app.security.assetProtocol.scope.push('$APPDATA/branding/*')
 	c.app.security.capabilities = c.app.security.capabilities.filter((x) => x !== 'ads')
 })
 copyFileSync(join(here, 'logo.svg'), join(root, 'packages/assets/branding/logo.svg'))
 copyFileSync(join(here, 'TextLogo.vue'), join(root, 'packages/ui/src/components/brand/TextLogo.vue'))
+copyFileSync(join(here, 'NoAdsLogo.vue'), join(root, 'apps/app-frontend/src/app/shell/title-bar/no-ads-logo.vue'))
+edit('apps/app-frontend/src/app/shell/title-bar/index.vue', [
+	['title bar logo', '<TextLogo class="[^"]*" />', '<NoAdsLogo />', true],
+	['title bar logo import', '(?<=^<script setup lang="ts">\\n)', "import NoAdsLogo from './no-ads-logo.vue'\n", true],
+	['unused import', 'IconButton, TextLogo, useVIntl', 'IconButton, useVIntl', true],
+])
+editJson('apps/app/capabilities/core.json', (c) => c.permissions.push('core:window:allow-set-title'))
 
 // 5. Version number, same as the official release.
 for (const file of ['apps/app/Cargo.toml', 'packages/app-lib/Cargo.toml']) {
