@@ -1,0 +1,144 @@
+name: No-ads build
+
+# Every 6 hours: if Modrinth has shipped a new version, remove the ads, build it
+# and publish it here. The installed app updates itself from these releases.
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Rebuild even if this version is already published
+        type: boolean
+        default: false
+
+concurrency:
+  group: adfree
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write # re-enables this schedule, which GitHub pauses after 60 quiet days
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      installer: ${{ steps.check.outputs.installer }}
+      build: ${{ steps.check.outputs.build }}
+    steps:
+      - name: Compare Modrinth's version with ours
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FORCE: ${{ inputs.force || false }}
+        run: |
+          curl -fsSL --retry 5 https://launcher-files.modrinth.com/updates.json -o updates.json
+          version=$(jq -r .version updates.json)
+          installer=$(jq -r '.platforms["windows-x86_64"].install_urls[0]' updates.json)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Unexpected version '$version'"; exit 1; }
+          [[ "$installer" == https://launcher-files.modrinth.com/* ]] || { echo "::error::Unexpected installer address"; exit 1; }
+          build=true
+          if [[ "$FORCE" != true ]] && gh release view "v$version" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            build=false
+          fi
+          echo "Modrinth is on $version. Build needed: $build"
+          { echo "version=$version"; echo "installer=$installer"; echo "build=$build"; } >> "$GITHUB_OUTPUT"
+
+      - name: Keep the schedule alive
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/adfree.yml/enable"
+
+  build:
+    needs: check
+    if: needs.check.outputs.build == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 300
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+      TURBO_TELEMETRY_DISABLED: 1
+      COREPACK_ENABLE_DOWNLOAD_PROMPT: 0
+      # Modrinth's public Stripe key, copied from their own build file.
+      VITE_STRIPE_PUBLISHABLE_KEY: pk_live_51JbFxJJygY5LJFfKLVVldb10HlLt24p421OWRsTOWc5sXYFOnFUXWieSc6HD3PHo25ktx8db1WcHr36XGFvZFVUz00V9ixrCs5
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Get the patch
+        uses: actions/checkout@v5
+        with:
+          path: kit
+          sparse-checkout: adfree
+          persist-credentials: false
+
+      - name: Get Modrinth's code for this version
+        run: |
+          git config --global core.longpaths true
+          git clone --depth 1 --branch "v$VERSION" https://github.com/modrinth/code src
+
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: src/.nvmrc
+          package-manager-cache: false
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Remove the ads
+        run: node kit/adfree/patch.mjs src "$VERSION" "$GITHUB_REPOSITORY" "$(tr -d '\r\n' < kit/adfree/updater.pub)"
+
+      - name: Match the official app's database files
+        env:
+          INSTALLER: ${{ needs.check.outputs.installer }}
+        run: |
+          curl -fsSL --retry 5 "$INSTALLER" -o official-setup.exe
+          7z x -y -oofficial official-setup.exe > /dev/null
+          node kit/adfree/match-migrations.mjs src "$(find official -name '*.exe' -size +15M | head -1)"
+
+      - name: Install dependencies
+        working-directory: src
+        run: |
+          corepack enable
+          cp packages/app-lib/.env.prod packages/app-lib/.env
+          pnpm install --frozen-lockfile
+          pnpm --filter=@modrinth/app exec tauri icon "$GITHUB_WORKSPACE/kit/adfree/icon.png" -o "$GITHUB_WORKSPACE/src/apps/app/icons"
+
+      - name: Build
+        working-directory: src
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          [[ -n "$TAURI_SIGNING_PRIVATE_KEY" ]] || { echo "::error::Signing key missing. Run adfree/setup.ps1."; exit 1; }
+          pnpm --filter=@modrinth/app run tauri build --config tauri-release.conf.json --bundles nsis -- --profile release-with-thin-lto
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir out
+          name="No-Ads-Launcher_${VERSION}_x64-setup.exe"
+          cp src/target/release-with-thin-lto/bundle/nsis/*-setup.exe "out/$name"
+          jq -n \
+            --arg version "$VERSION" \
+            --arg date "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --arg url "https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION/$name" \
+            --rawfile signature src/target/release-with-thin-lto/bundle/nsis/*-setup.exe.sig \
+            '{version: $version, pub_date: $date, notes: "", platforms: {"windows-x86_64": {signature: $signature, url: $url}}}' \
+            > out/latest.json
+          notes="Modrinth App $VERSION without ads. Unofficial build, not affiliated with Modrinth. Source: https://github.com/modrinth/code/tree/v$VERSION plus the adfree folder in this repo (GPL-3.0)."
+          if gh release view "v$VERSION" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "v$VERSION" out/* --clobber -R "$GITHUB_REPOSITORY"
+          else
+            gh release create "v$VERSION" out/* --latest --target "$GITHUB_SHA" --title "$VERSION" --notes "$notes" -R "$GITHUB_REPOSITORY"
+          fi
