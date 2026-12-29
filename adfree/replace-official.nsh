@@ -20,7 +20,7 @@
     ${If} $R5 != ""
     ${AndIf} ${FileExists} "$R5\${NOADS_OFFICIAL}.exe"
     ${AndIf} ${FileExists} "$R5\uninstall.exe"
-      MessageBox MB_YESNO|MB_ICONQUESTION "The official Modrinth App is installed.$\n$\nReplace it with ${PRODUCTNAME}? The official app will be closed and uninstalled. Your instances, worlds and logins are kept." IDYES noads_replace IDNO noads_done
+      MessageBox MB_YESNO|MB_ICONQUESTION "The official Modrinth App is installed.$\n$\nReplace it with ${PRODUCTNAME}? The official app will be closed and uninstalled, and ${PRODUCTNAME} will be installed in the same folder ($R5). Your instances, worlds and logins are kept." IDYES noads_replace IDNO noads_done
       noads_replace:
 
       MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "Show the Modrinth logo in the title bar?$\n$\nIt's copied from the app you already have and stays on this PC. ${PRODUCTNAME} is an unofficial build and isn't made or endorsed by Modrinth." IDNO noads_uninstall
@@ -37,6 +37,8 @@
       ${Else}
         Delete "$R5\uninstall.exe"
         RMDir "$R5"
+        ; Install where the official app was
+        StrCpy $INSTDIR $R5
       ${EndIf}
       SetOutPath $INSTDIR
       noads_done:
