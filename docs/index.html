@@ -154,6 +154,7 @@ h3{font-weight:600;font-size:1.125rem}
 .look .yours{width:38px;height:38px;flex:none;border:2px dashed var(--green);border-radius:50%;display:grid;place-items:center;color:var(--green);font-size:.875rem}
 .look .win{margin-left:auto;display:flex;gap:.9rem;color:var(--dim);font-size:.875rem}
 .look p{padding:.7rem .9rem;font-size:.9375rem}
+.result button{white-space:nowrap}
 .result{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.35rem .25rem}
 .reset{color:var(--green);font-weight:600;background:none;border:0;padding:0}
 
@@ -304,7 +305,7 @@ footer p+p{margin-top:.5rem}
     <ul>
       <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Installs in the same folder</li>
       <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Keeps your instances, worlds and logins</li>
-      <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Can show the real Modrinth logo, taken from your own install</li>
+      <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Can show the real Modrinth logo, if the official app is installed first</li>
       <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Only happens if you say yes</li>
     </ul>
   </div>
@@ -346,7 +347,7 @@ footer p+p{margin-top:.5rem}
   <ol class="steps">
     <li><h3>Back up your data</h3><p>Close Modrinth, press Win+R, type <strong>%appdata%</strong> and copy the ModrinthApp folder somewhere safe. If you ever changed the app directory in Modrinth's settings, copy that folder too.</p></li>
     <li><h3>Run the installer</h3><p>Windows may say the publisher is unknown, because this build has no paid certificate. Choose More info, then Run anyway.</p></li>
-    <li><h3>Choose what happens to the official app</h3><p>If you have it, the installer offers to replace it. Your instances, worlds and logins are kept. Say no and you can keep both.</p></li>
+    <li><h3>Choose what happens to the official app</h3><p>If you have it, the installer offers to replace it. Your instances, worlds and logins are kept. Say no and you can keep both.</p><p><strong>Want the Modrinth logo in the title bar?</strong> Have the <a href="https://modrinth.com/app">official app</a> installed before you run this installer, and say yes to both questions. The logo is copied from that app, so without it you'll get the No-Ads Launcher logo.</p></li>
     <li><h3>Open it and play</h3><p>Everything should be where you left it.</p></li>
   </ol>
   <p class="warn"><svg class="i" aria-hidden="true"><use href="#i-triangle-alert"/></svg><span><strong>If you uninstall either app later,</strong> leave "Delete the application data" unticked. Both apps use the same folder, so ticking it deletes your worlds.</span></p>
@@ -427,7 +428,7 @@ footer p+p{margin-top:.5rem}
     $('ask2').hidden = true; $('look').hidden = false
     $('withlogo').hidden = !yes; $('without').hidden = yes
     $('looksub').textContent = yes
-      ? 'Your title bar. The circle is where the Modrinth logo from your own install goes.'
+      ? 'The circle is a placeholder, because we don\u2019t have the rights to show the Modrinth logo here. In the app, you\u2019ll see the real one from your own install.'
       : 'Your title bar, with the No-Ads Launcher logo.'
     finish('Swapped. Your worlds stayed put.')
   }
