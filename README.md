@@ -1,54 +1,30 @@
-<picture>
-	<source media="(prefers-color-scheme: light)" srcset=".github/assets/monorepo_cover_light.png">
-	<img alt="Modrinth Monorepo Cover" src=".github/assets/monorepo_cover.png">
-</picture>
+# Modrinth App without ads
 
-![Issues](https://img.shields.io/github/issues-raw/Modrinth/code?color=c78aff&label=issues&style=for-the-badge)
-![Pull Requests](https://img.shields.io/github/issues-pr-raw/Modrinth/code?color=c78aff&label=PRs&style=for-the-badge)
-![Contributors](https://img.shields.io/github/contributors/Modrinth/code?color=c78aff&label=contributors&style=for-the-badge)
-![Lines of Code](https://img.shields.io/endpoint?url=https://loctopus.creeperkatze.dev/github/modrinth/code/badge?style=flat&logoColor=white&color=c78aff&style=for-the-badge)
-![Commit Activity](https://img.shields.io/github/commit-activity/m/Modrinth/code?color=c78aff&label=commits&style=for-the-badge)
-![Last Commit](https://img.shields.io/github/last-commit/Modrinth/code?color=c78aff&label=last%20commit&style=for-the-badge)
+Unofficial build of the [Modrinth App](https://github.com/modrinth/code). Not affiliated with or endorsed by Modrinth.
 
-## Modrinth Monorepo
+## Setup (once)
 
-Welcome to the Modrinth Monorepo, the primary codebase for the Modrinth website, app, API and documentation. It contains ![Lines of code](https://img.shields.io/endpoint?url=https://loctopus.creeperkatze.dev/github/modrinth/code/badge%3Fformat%3Dhuman&logoColor=white&color=black&label=) lines of code and has ![Contributors](https://img.shields.io/github/contributors/Modrinth/code?color=black&label=) contributors!
+1. Run `powershell -ExecutionPolicy Bypass -File adfree\setup.ps1`. It needs git, Node and the GitHub CLI.
+2. When the build finishes, install it from this repo's latest release. Windows may warn about an unknown publisher because the build has no paid certificate.
+3. Close the official app and use this one. It uses the same data folder, so instances and logins carry over.
 
-If you're not a developer and you've stumbled upon this repository, you can access the web interface on the [Modrinth website](https://modrinth.com) and download the latest release of the app [here](https://modrinth.com/app).
+Back up `%APPDATA%\ModrinthApp` before the first launch. If you uninstall the official app, leave any "delete app data" box unticked, or it deletes your instances and worlds.
 
-## Development
+## Replacing the official app
 
-This repository contains several projects. For detailed development information, please refer to their respective guides:
+If the official Modrinth App is installed, the installer offers to uninstall it and keeps all instances, worlds and logins. It then asks whether to keep the Modrinth name and logo. If they say yes, their shortcut is called Modrinth App, and it and the title bar use the logo copied from that existing install. No logo ships with this build.
 
-| Project       | Directory              | Guide                                                     |
-| ------------- | ---------------------- | --------------------------------------------------------- |
-| Website       | `apps/frontend`        | [Guide](https://docs.modrinth.com/contributing/knossos/)  |
-| App           | `apps/app`             | [Guide](https://docs.modrinth.com/contributing/theseus/)  |
-| API           | `apps/labrinth`        | [Guide](https://docs.modrinth.com/contributing/labrinth/) |
-| Documentation | `apps/docs`            | [Guide](https://docs.modrinth.com/contributing/docs/)     |
+## Local look (optional)
 
-Shared libraries live in `packages/`.
+`local-look.ps1` puts Modrinth's own logo in the title bar and on your shortcuts, on your PC only. The published build keeps its own name and icon because Modrinth's branding isn't covered by the licence. Delete the `branding` folder in the app's data folder to undo the title bar.
 
-## Contributing
+## How it stays ad-free
 
-We welcome contributions! Before submitting any contributions, please read our [contributing guidelines](https://docs.modrinth.com/contributing/getting-started/).
+- `.github/workflows/adfree.yml` (setup copies it from `workflow.yml` here) checks for a new Modrinth version every 6 hours.
+- `patch.mjs` removes the ads, then the workflow builds, signs and publishes the new version here.
+- The app's updater looks at this repo instead of Modrinth, so an official update can't bring the ads back.
+- If Modrinth changes the ad code, `patch.mjs` stops the build and GitHub emails you. The installed app stays on the last good version until the patch is updated.
 
-If you plan to fork this repository for your own purposes, please review our [copying guidelines](COPYING.md).
+The signing key is in `%USERPROFILE%\.modrinth-no-ads`. Keep it private and backed up. The app only accepts updates signed with it.
 
-## Sponsors
-
-[![CI powered by Namespace](https://namespace.so/oss/badge.svg)](https://namespace.so/github-actions/?utm_source=oss&utm_campaign=modrinth)
-
-Thanks to [Namespace](https://namespace.so/github-actions/?utm_source=oss&utm_campaign=modrinth) for sponsoring Modrinth's CI.
-
-## Security
-
-If you discover a security vulnerability within our codebase, please follow our [responsible disclosure guidelines](https://modrinth.com/legal/security).
-
-## Support
-
-If you need help with the Modrinth web interface or app, please visit our [support page](https://support.modrinth.com). For general inquiries, you can also join our [Discord server](https://discord.modrinth.com).
-
-## License
-
-All packages in this repository are licensed under their respective licenses. See the [copying guidelines](COPYING.md) for details, including restrictions on Modrinth branding.
+Licence: GPL-3.0, same as the Modrinth App.
