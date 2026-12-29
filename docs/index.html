@@ -139,13 +139,16 @@ h3{font-weight:600;font-size:1.125rem}
 .tag{margin-left:auto;font-size:.8125rem;font-weight:700;padding:.3rem .65rem;border-radius:99px;white-space:nowrap}
 .tag.bad{background:#4a231b;color:#ff9a80}
 .tag.ok{background:var(--green-dim);color:var(--green)}
-.ask{padding:1.1rem;border-radius:12px;background:#f3f3f3;color:#1b1b1b;font-size:.9375rem;line-height:1.45}
-.ask p+p{margin-top:.5rem}
-.ask div{display:flex;justify-content:flex-end;gap:.6rem;margin-top:1rem}
-.ask button,.reset{font:inherit;cursor:pointer}
-.ask button{min-width:88px;padding:.4rem 1rem;border-radius:5px;border:1px solid #b9b9b9;background:#fff;color:#1b1b1b}
-.ask button:first-child{background:#0b62b0;border-color:#0b62b0;color:#fff}
-.ask :focus-visible{outline-color:#0b62b0}
+.ask{padding:1.35rem;border-radius:16px;background:var(--bg);border:1px solid #42444a;box-shadow:0 14px 34px #0007;margin-top:.35rem}
+.ask h3{display:flex;align-items:center;gap:.7rem;font-size:1.125rem;line-height:1.3}
+.ask h3 img{width:auto;height:26px}
+.ask p{margin-top:.55rem;font-size:.9375rem;line-height:1.55}
+.ask div{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:1.15rem}
+.ask button{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;padding:.5rem 1rem;border-radius:12px;border:1px solid var(--line);background:var(--raised);color:var(--white);font:inherit;font-size:.9375rem;font-weight:700;cursor:pointer}
+.ask button:hover{background:var(--line)}
+.ask button.yes{background:var(--green);border-color:var(--green);color:var(--on-green)}
+.ask button.yes:hover{background:#4be58b}
+.reset{font:inherit;cursor:pointer}
 .look{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}
 .look>div{display:flex;align-items:center;gap:.7rem;padding:.7rem .9rem;background:var(--raised);line-height:1.15}
 .look img{width:34px;height:34px}
@@ -205,6 +208,7 @@ footer p+p{margin-top:.5rem}
   .diff,.upd,.swap{grid-template-columns:minmax(0,1fr)}
   .upd{gap:.75rem}
   .swap{gap:2rem}
+  .ask div{grid-template-columns:1fr}
   .diff>div+div{border-left:0;border-top:1px solid var(--line)}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.slot{transition:none}.bit{display:none}}
@@ -314,14 +318,14 @@ footer p+p{margin-top:.5rem}
     <div class="item" id="now" hidden><img src="icon.svg" alt=""><div><b>No-Ads Launcher</b><small>Same folder</small></div><span class="tag ok">Ad-free</span></div>
     <div class="item"><svg class="i" aria-hidden="true"><use href="#i-hard-drive"/></svg><div><b>Your instances and worlds</b><small id="data">3 instances, 10 worlds</small></div><span class="tag ok" id="kept" hidden>Kept</span></div>
     <div class="ask" id="ask" role="group" aria-label="Demo of the installer's question">
-      <p>The official Modrinth App is installed.</p>
-      <p>Replace it with No-Ads Launcher? Your instances, worlds and logins are kept.</p>
-      <div><button type="button" id="yes">Yes</button><button type="button" id="no">No</button></div>
+      <h3><img src="cube.svg" alt="">Replace the official Modrinth App?</h3>
+      <p>No-Ads Launcher takes its place in the same folder. Your instances, worlds and logins are kept.</p>
+      <div><button type="button" class="yes" id="yes"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Yes, replace it</button><button type="button" id="no">No, keep both</button></div>
     </div>
     <div class="ask" id="ask2" role="group" aria-label="Demo of the installer's second question" hidden>
-      <p>Show the Modrinth logo in the title bar?</p>
+      <h3><img src="cube.svg" alt="">Show the Modrinth logo in the title bar?</h3>
       <p>It's copied from the app you already have and stays on this PC.</p>
-      <div><button type="button" id="yes2">Yes</button><button type="button" id="no2">No</button></div>
+      <div><button type="button" class="yes" id="yes2"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Yes, show it</button><button type="button" id="no2">No, use the cube</button></div>
     </div>
     <div class="look" id="look" hidden>
       <div id="withlogo"><span class="yours"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg></span><span><b>Modrinth</b><small>No ads</small></span><span class="win"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg><svg class="i" aria-hidden="true"><use href="#i-square"/></svg><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></span></div>

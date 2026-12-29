@@ -63,6 +63,16 @@ edit('apps/app/src/api/ads.rs', [
 		'    if !ADS_ENABLED {\n        return Ok(());\n    }\n\n',
 	],
 ])
+// This PC's own taskbar icon, if it has one. See local-look.ps1.
+edit('apps/app/src/api/ads.rs', [
+	[
+		'local taskbar icon',
+		'(?<=tauri::plugin::Builder::<R>::new\\("ads"\\)\\n)',
+		'        .on_window_ready(|_window| {\n            #[cfg(windows)]\n            if _window.label() == "main" {\n                use_local_icon(&_window);\n            }\n        })\n',
+		true,
+	],
+	['local taskbar icon code', '(?<=^const ADS_ENABLED: bool = false;\\n)', readFileSync(join(here, 'local-icon.rs'), 'utf8') + '\n'],
+])
 
 // 3. Updates come from this repo, signed with this repo's key, not from Modrinth.
 editJson('apps/app/tauri-release.conf.json', (c) => {
@@ -92,11 +102,11 @@ editJson('apps/app/tauri.conf.json', (c) => {
 })
 copyFileSync(join(here, 'logo.svg'), join(root, 'packages/assets/branding/logo.svg'))
 copyFileSync(join(here, 'TextLogo.vue'), join(root, 'packages/ui/src/components/brand/TextLogo.vue'))
-mkdirSync(join(root, 'apps/app-frontend/src/no-ads'), { recursive: true })
-for (const file of ['branding.ts', 'NoAdsLogo.vue', 'NoAdsMark.vue']) copyFileSync(join(here, file), join(root, 'apps/app-frontend/src/no-ads', file))
+mkdirSync(join(root, 'apps/app-frontend/src/components/no-ads'), { recursive: true })
+for (const file of ['branding.ts', 'NoAdsLogo.vue', 'NoAdsMark.vue']) copyFileSync(join(here, file), join(root, 'apps/app-frontend/src/components/no-ads', file))
 edit('apps/app-frontend/src/app/shell/title-bar/index.vue', [
 	['title bar logo', '<TextLogo class="[^"]*" />', '<NoAdsLogo />', true],
-	['title bar logo import', '(?<=^<script setup lang="ts">\\n)', "import NoAdsLogo from '@/no-ads/NoAdsLogo.vue'\n", true],
+	['title bar logo import', '(?<=^<script setup lang="ts">\\n)', "import NoAdsLogo from '@/components/no-ads/NoAdsLogo.vue'\n", true],
 	['unused import', 'IconButton, TextLogo, useVIntl', 'IconButton, useVIntl', true],
 ])
 edit('apps/app-frontend/src/features/settings/app-settings-modal/index.vue', [
@@ -107,9 +117,9 @@ edit('apps/app-frontend/src/features/settings/app-settings-modal/index.vue', [
 		'<p class="m-0 flex items-center gap-1.5 whitespace-nowrap">\n{{ formatMessage(messages.appVersion, { version: appInfo.version }) }}\n<span class="rounded-full bg-brand-highlight px-1.5 py-0.5 text-[10px] font-bold leading-none text-brand">Ad-free</span>\n</p>',
 		true,
 	],
-	['settings logo import', '(?<=^<script setup lang="ts">\\n)', "import NoAdsMark from '@/no-ads/NoAdsMark.vue'\n", true],
+	['settings logo import', '(?<=^<script setup lang="ts">\\n)', "import NoAdsMark from '@/components/no-ads/NoAdsMark.vue'\n", true],
 ])
-editJson('apps/app/capabilities/core.json', (c) => c.permissions.push('core:window:allow-set-title', 'core:window:allow-set-icon'))
+editJson('apps/app/capabilities/core.json', (c) => c.permissions.push('core:window:allow-set-title'))
 
 // 5. Installer: offer to replace the official app. See replace-official.nsh.
 for (const file of ['replace-official.nsh', 'copy-logo.ps1']) copyFileSync(join(here, file), join(root, 'apps/app/nsis', file))

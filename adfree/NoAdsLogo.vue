@@ -5,18 +5,18 @@ import { TextLogo } from '@modrinth/ui'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { computed, onMounted } from 'vue'
 
-import { branding, loadBranding, setTaskbarIcon } from './branding'
+import { branding, loadBranding } from './branding'
 
 const icon = computed(() => branding.value.icon ?? branding.value.mark)
 
 onMounted(async () => {
 	await loadBranding()
-	if (branding.value.dark || icon.value) {
+	// Only with this PC's own local look. Other installs keep the No-Ads Launcher title.
+	if (branding.value.dark) {
 		getCurrentWindow()
-			.setTitle('Modrinth App (no ads)')
-			.catch(() => {})
+			.setTitle('Modrinth App')
+			.catch(console.error)
 	}
-	if (branding.value.taskbar) setTaskbarIcon(branding.value.taskbar).catch(console.error)
 })
 </script>
 

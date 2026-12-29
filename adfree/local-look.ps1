@@ -18,7 +18,7 @@ New-Item -ItemType Directory -Force $dir | Out-Null
 [IO.File]::WriteAllText("$dir\logo-light.svg", $svg.Replace('currentColor', '#1a202c').Replace('var(--color-brand)', '#00af5c'))
 $mark = [IO.File]::ReadAllText("$root\packages\assets\branding\logo.svg")
 [IO.File]::WriteAllText("$dir\mark.svg", ($mark -replace 'currentColor|var\(--[\w-]+\)', '#1bd96a'))
-Copy-Item -LiteralPath "$root\apps\app\icons\128x128@2x.png" "$dir\taskbar.png" -Force
+Copy-Item "$root\apps\app\icons\icon.ico" "$dir\taskbar.ico" -Force
 Write-Host "Title bar and taskbar logos saved in $dir" -ForegroundColor Green
 
 # 2. Shortcuts.
