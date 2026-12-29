@@ -5,7 +5,7 @@ import { TextLogo } from '@modrinth/ui'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { computed, onMounted } from 'vue'
 
-import { branding, loadBranding } from './branding'
+import { branding, loadBranding, setTaskbarIcon } from './branding'
 
 const icon = computed(() => branding.value.icon ?? branding.value.mark)
 
@@ -16,6 +16,7 @@ onMounted(async () => {
 			.setTitle('Modrinth App (no ads)')
 			.catch(() => {})
 	}
+	if (branding.value.taskbar) setTaskbarIcon(branding.value.taskbar).catch(console.error)
 })
 </script>
 

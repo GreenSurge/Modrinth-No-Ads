@@ -109,7 +109,7 @@ edit('apps/app-frontend/src/features/settings/app-settings-modal/index.vue', [
 	],
 	['settings logo import', '(?<=^<script setup lang="ts">\\n)', "import NoAdsMark from '@/no-ads/NoAdsMark.vue'\n", true],
 ])
-editJson('apps/app/capabilities/core.json', (c) => c.permissions.push('core:window:allow-set-title'))
+editJson('apps/app/capabilities/core.json', (c) => c.permissions.push('core:window:allow-set-title', 'core:window:allow-set-icon'))
 
 // 5. Installer: offer to replace the official app. See replace-official.nsh.
 for (const file of ['replace-official.nsh', 'copy-logo.ps1']) copyFileSync(join(here, file), join(root, 'apps/app/nsis', file))
